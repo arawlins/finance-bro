@@ -894,51 +894,47 @@ pub fn run_recommend(
                     break;
                 }
                 match acct.as_str() {
-                    "FHSA" => {
-                        if !fhsa_maxed && fhsa_remaining > 0.0 {
-                            let annual_target = fhsa_remaining.min(8000.0);
-                            let monthly_target = (annual_target / 12.0).min(remaining_surplus);
-                            remaining_surplus -= monthly_target;
-                            monthly_allocations.push(MonthlyAllocationItem {
-                                account: "FHSA".to_string(),
-                                monthly_amount: monthly_target,
-                                annual_target,
-                                note: format!("Tax-deductible contributions for first home (target ${:.2}/yr)", annual_target),
-                            });
-                        }
+                    "FHSA" if !fhsa_maxed && fhsa_remaining > 0.0 => {
+                        let annual_target = fhsa_remaining.min(8000.0);
+                        let monthly_target = (annual_target / 12.0).min(remaining_surplus);
+                        remaining_surplus -= monthly_target;
+                        monthly_allocations.push(MonthlyAllocationItem {
+                            account: "FHSA".to_string(),
+                            monthly_amount: monthly_target,
+                            annual_target,
+                            note: format!(
+                                "Tax-deductible contributions for first home (target ${:.2}/yr)",
+                                annual_target
+                            ),
+                        });
                     }
-                    "TFSA" => {
-                        if !tfsa_maxed && tfsa_remaining > 0.0 {
-                            let annual_target =
-                                tfsa_remaining.min(get_annual_tfsa_limit(current_year));
-                            let monthly_target = (annual_target / 12.0).min(remaining_surplus);
-                            remaining_surplus -= monthly_target;
-                            monthly_allocations.push(MonthlyAllocationItem {
-                                account: "TFSA".to_string(),
-                                monthly_amount: monthly_target,
-                                annual_target,
-                                note: format!(
-                                    "100% Tax-free compounding growth (target ${:.2}/yr)",
-                                    annual_target
-                                ),
-                            });
-                        }
+                    "TFSA" if !tfsa_maxed && tfsa_remaining > 0.0 => {
+                        let annual_target = tfsa_remaining.min(get_annual_tfsa_limit(current_year));
+                        let monthly_target = (annual_target / 12.0).min(remaining_surplus);
+                        remaining_surplus -= monthly_target;
+                        monthly_allocations.push(MonthlyAllocationItem {
+                            account: "TFSA".to_string(),
+                            monthly_amount: monthly_target,
+                            annual_target,
+                            note: format!(
+                                "100% Tax-free compounding growth (target ${:.2}/yr)",
+                                annual_target
+                            ),
+                        });
                     }
-                    "RRSP" => {
-                        if !rrsp_maxed && rrsp_remaining > 0.0 {
-                            let annual_target = rrsp_remaining;
-                            let monthly_target = (annual_target / 12.0).min(remaining_surplus);
-                            remaining_surplus -= monthly_target;
-                            monthly_allocations.push(MonthlyAllocationItem {
-                                account: "RRSP".to_string(),
-                                monthly_amount: monthly_target,
-                                annual_target,
-                                note: format!(
-                                    "Pre-tax deduction against ${:.2} income (target ${:.2}/yr)",
-                                    income, annual_target
-                                ),
-                            });
-                        }
+                    "RRSP" if !rrsp_maxed && rrsp_remaining > 0.0 => {
+                        let annual_target = rrsp_remaining;
+                        let monthly_target = (annual_target / 12.0).min(remaining_surplus);
+                        remaining_surplus -= monthly_target;
+                        monthly_allocations.push(MonthlyAllocationItem {
+                            account: "RRSP".to_string(),
+                            monthly_amount: monthly_target,
+                            annual_target,
+                            note: format!(
+                                "Pre-tax deduction against ${:.2} income (target ${:.2}/yr)",
+                                income, annual_target
+                            ),
+                        });
                     }
                     _ => {}
                 }
