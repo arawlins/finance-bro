@@ -1,0 +1,11 @@
+# Rust ignores
+/target
+
+# OS ignores
+.DS_Store
+Thumbs.db
+
+# Environmental configurations
+.env
+.env.local
+.env.*.local
