@@ -177,6 +177,15 @@ Your objective is to ingest a user's holdings report, identify asset classes, dy
 
 ---
 
+## 🧭 Investment Philosophy: Balanced & Diversified
+
+All portfolio analysis, target allocation design, and rebalancing guidance should follow two core principles:
+
+* **Balanced:** Maintain a split between **Safe** assets (Bonds, Preferred Shares, Cash) and **Growth** assets (Equities). A typical split is **60/40 (Growth/Safe)**, though the Growth share can be higher for younger investors (e.g., **70/30**).
+* **Diversified:** Eschew individual equities in favor of broad **ETFs**, invest across **Canadian, U.S., and International** assets, and hold roughly **20–25%** of the portfolio in **U.S. dollars (USD)**.
+
+---
+
 ## 🎯 Core Objectives of Holdings Optimization
 1. **Ingest Brokerage Files:** Run the `invest holdings` parser on standard CSV uploads.
 2. **Resolve Unclassified Assets:** Parse the position report to find `[Unclassified]` tickers, look up their classification, and update the override database (`~/.finance-bro/investing.json` or `~/.finance-bro/users/<username>/investing.json`) dynamically.
