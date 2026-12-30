@@ -112,7 +112,7 @@ pub fn get_or_create_profile(
         return Ok(profile);
     }
 
-    let initial_birth_year = cli_birth_year.unwrap_or(1995);
+    let initial_birth_year = cli_birth_year.unwrap_or(2004);
 
     if json_mode || markdown_mode {
         let profile = UserProfile {

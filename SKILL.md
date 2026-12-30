@@ -18,8 +18,8 @@ Welcome, AI Agent! This skill manual guides you on how to leverage the `finance-
 Before running any `finance-bro` commands, verify that an active user profile exists in `~/.finance-bro/profiles.json`:
 
 1. **Check `profiles.json`:** Read `~/.finance-bro/profiles.json` and inspect `"active_user"` and `"profiles"`.
-2. **Prompt for Name if Missing:** If `~/.finance-bro/profiles.json` does not exist, has no profiles, or `"active_user"` is empty (or set to `"default"` without an explicit user setup), **stop and ask the user for their name** before running CLI commands (since `--json` and `--markdown` modes bypass interactive terminal prompts).
-3. **Register & Activate Profile:** Once the user provides their name, pass `-u <name>` (and `-b <YYYY>` if they share their birth year) on your next `finance-bro` invocation (e.g., `finance-bro -u <name> ...`). This persists their profile and sets `"active_user"` as the default in `profiles.json` for all subsequent commands.
+2. **Prompt for Name & Birth Year if Missing:** If `~/.finance-bro/profiles.json` does not exist, has no profiles, or `"active_user"` is empty (or set to `"default"` without an explicit user setup), **stop and ask the user for their name and birth year** before running CLI commands (since `--json` and `--markdown` modes bypass interactive terminal prompts and would otherwise fall back to a default birth year of `2004`).
+3. **Register & Activate Profile:** Once the user provides their name and birth year, pass `-u <name> -b <YYYY>` on your next `finance-bro` invocation (e.g., `finance-bro -u <name> -b <YYYY> ...`). This persists their profile and sets `"active_user"` as the default in `profiles.json` for all subsequent commands.
 
 ```json
 {
@@ -27,7 +27,7 @@ Before running any `finance-bro` commands, verify that an active user profile ex
   "profiles": {
     "alex": {
       "name": "alex",
-      "birth_year": 1995
+      "birth_year": 2004
     }
   }
 }
@@ -47,7 +47,7 @@ Your objective is to ingest bank (Chequing, Savings) and credit card statements 
 ## 🎯 Core Objectives of Budgeting Ingestion
 1. **Preview & Extract Statements:** Run `budget import <path> --dry-run --json` to extract raw records, detect account types (`Bank` vs `Credit Card`), and identify any unmapped vendors.
 2. **Resolve Uncategorized Merchants:** For any vendor in `"uncategorized_merchants"`, use your world knowledge or web search to map the merchant to a standard category.
-3. **Save Category Rules:** Update `category_rules` in `~/.finance-bro/budget-rules.json` (or `~/.finance-bro/users/<username>/budget-rules.json`) or run `budget rules add --keyword "<MERCHANT>" --category "<CAT>"`.
+3. **Save Category Rules:** Update `category_rules` in `~/.finance-bro/users/<username>/budget-rules.json` or run `budget rules add --keyword "<MERCHANT>" --category "<CAT>"`.
 4. **Commit & Deduplicate:** Run `budget import <path>` to commit transactions with 100% classification precision and multiset deduplication.
 
 ---
@@ -65,7 +65,7 @@ flowchart TD
     ReDryRun --> DryRun
     
     DetectUncat -- No --> Commit["4. Run 'budget import <path>' (commits transactions)"]
-    Commit --> Summary["5. Run 'budget summary --markdown --mermaid'"]
+    Commit --> Summary["5. Run 'budget summary --markdown' and 'budget summary --mermaid'"]
     Summary --> Done["Present summary & charts to user"]
 ```
 
@@ -92,11 +92,14 @@ When mapping unclassified vendors, **strictly** assign one of the standard categ
 | **Travel** | Airlines, hotels, foreign merchants, vacation transit (e.g. Air Canada, hotels, Dufry, Airbnb) |
 | **Insurance** | Life, auto, home, health insurance (e.g. Manulife, Sun Life, Desjardins, CAA) |
 | **Taxes** | CRA tax payments, government fees, tax returns (e.g. CRA, Revenue Canada, Tax Amount) |
+| **Income** | General income deposits and miscellaneous earnings |
 | **Salary** | Payroll deposits, wages, consulting income (e.g. Payroll Deposit, Direct Deposit, Salary) |
 | **Credit Card Payment** | Credit card statement payoffs & balance settlements (e.g. Payment Received, MB-Credit Card) |
 | **Transfer** | Bank transfers, e-transfers, cash withdrawals, internal moves (e.g. Interac, E-Transfer, ABM) |
 | **Education** | Tuition, school fees, certification courses |
 | **Pets** | Veterinary clinics, pet food & supplies (e.g. PetSmart) |
+| **Return** | Merchant refunds, store credits, and returned purchases |
+| **Reimbursement** | Insurance claims, benefit payouts, and expense reimbursements (e.g. Green Shield, Sun Life, Manulife) |
 | **Other** | Miscellaneous unclassified or general expenses |
 
 ---
@@ -138,8 +141,8 @@ Inspect `"uncategorized_merchant_details"`, `"files"`, and `"valid_categories"` 
   "valid_categories": [
     "Groceries", "Dining", "Transportation", "Home", "Utilities",
     "Entertainment", "Shopping", "Health", "Fitness", "Personal Care",
-    "Travel", "Insurance", "Taxes", "Salary", "Credit Card Payment",
-    "Transfer", "Education", "Pets", "Other"
+    "Travel", "Insurance", "Taxes", "Income", "Salary", "Credit Card Payment",
+    "Transfer", "Education", "Pets", "Return", "Reimbursement", "Other"
   ],
   "is_dry_run": true
 }
@@ -152,7 +155,7 @@ finance-bro budget rules add --keyword "SWEETGREEN" --category "Dining"
 finance-bro budget rules add --keyword "SHELL" --category "Transportation"
 finance-bro budget rules add --keyword "INDIGO" --category "Shopping"
 ```
-*(Alternatively, edit `~/.finance-bro/budget-rules.json` (or `~/.finance-bro/users/<username>/budget-rules.json`) under `category_rules` directly).*
+*(Alternatively, edit `~/.finance-bro/users/<username>/budget-rules.json` under `category_rules` directly).*
 
 ### Step 3: Commit the Import
 Run the import command without `--dry-run`:
@@ -161,8 +164,9 @@ finance-bro budget import <file-or-dir-path> --json
 ```
 
 ### Step 4: Display Visual Summary
-Generate the updated budget overview with a Mermaid pie chart:
+Generate the updated budget overview and Mermaid pie chart (run `--markdown` and `--mermaid` as separate commands, since `--mermaid` outputs only the chart):
 ```bash
+finance-bro budget summary --markdown
 finance-bro budget summary --mermaid
 ```
 *Wrap the mermaid code in standard ````mermaid```` codeblocks when responding to the user.*
@@ -188,7 +192,7 @@ All portfolio analysis, target allocation design, and rebalancing guidance shoul
 
 ## 🎯 Core Objectives of Holdings Optimization
 1. **Ingest Brokerage Files:** Run the `invest holdings` parser on standard CSV uploads.
-2. **Resolve Unclassified Assets:** Parse the position report to find `[Unclassified]` tickers, look up their classification, and update the override database (`~/.finance-bro/investing.json` or `~/.finance-bro/users/<username>/investing.json`) dynamically.
+2. **Resolve Unclassified Assets:** Parse the position report to find `[Unclassified]` tickers, look up their classification, and update the override database (`~/.finance-bro/users/<username>/investing.json`) dynamically.
 3. **Calculate Variances:** Measure real-world asset class allocations against the user's defined targets.
 4. **Suggest Precise Trades:** Formulate rebalancing plans (Buy-only with new cash, or complete Sell/Buy trades) to return the portfolio to its target allocation.
 
@@ -401,10 +405,11 @@ finance-bro invest compound --use-portfolio --use-savings --rate 7.0 --years 20 
 `finance-bro` analyzes your financial profile, monthly cash flow surplus, and live account utilization to build personalized savings vehicle plans:
 
 * **Automated Inference:** Omit `--age` and `--income` to auto-infer age from profile birth year (`profiles.json`) and gross income from budget salary history (`budget.json`).
+* **Under-18 Eligibility:** Canadian registered accounts (TFSA and FHSA) legally require the account holder to be 18 or older. When inferred or provided `age < 18`, `accounts recommend` returns an empty priority list and recommends a high-interest savings account (HISA) or an RESP with a parent/guardian; `accounts fhsa` also enforces `opened_year >= max(2023, birth_year + 18)`.
 * **Saturation Awareness:** Automatically detects when accounts (TFSA, RRSP, FHSA) are maxed in `accounts.json` and shifts priority to the next vehicle.
 * **Cash Flow Dollar Allocation:** Bridges monthly bank savings surplus to allocate concrete dollar amounts across vehicles.
-* **Best Account for Current Surplus:** When the user asks "Where should I put my savings this month?", the CLI automatically calculates **Net Monthly Savings** and allocates it to the highest-priority account with available room (TFSA/FHSA > RRSP > Non-Registered). 
-    * *Example:* `"net_monthly_savings_usd": 342.24` is automatically calculated from `budget.json` and used to suggest a concrete contribution amount in CAD.
+* **Best Account for Current Surplus:** When the user asks "Where should I put my savings this month?", the CLI automatically calculates **Monthly Savings Surplus** from `budget.json` and allocates it to the highest-priority account with available room (`FHSA > TFSA > RRSP > Non-Registered` with `--home-goal`, or `TFSA > RRSP > Non-Registered` without `--home-goal`).
+    * *Example:* `"monthly_savings_surplus": 342.24` (in CAD) is automatically calculated from `budget.json` and used to suggest concrete monthly contribution amounts in CAD.
 * **Holdings Allocation by Account Type:** Prefer Growth assets in TFSA accounts. Prefer Safe assets in RRSP accounts. Bonds and other interest paying assets should always be in an RRSP account. If the user does not qualify for a FHSA account and both TFSA and RRSP accounts are maxed, then use a non-registered account. Move dividend paying assets from Canadian Public Corporations to the non-registered account first.
 
 ### Commands & Usage:
@@ -428,21 +433,21 @@ finance-bro accounts summary --mermaid
 
 ### Pre-Flight User Profile Check:
 - [ ] **Check `profiles.json`:** Inspect `~/.finance-bro/profiles.json` for an active default profile (`"active_user"`).
-- [ ] **Prompt User if Missing:** If no default profile exists (missing file, empty `"active_user"`, or only `"default"`), ask the user for their name before running commands.
-- [ ] **Initialize Profile:** Pass `-u <name>` (and `-b <YYYY>` if applicable) to register and set the default profile.
+- [ ] **Prompt User if Missing:** If no default profile exists (missing file, empty `"active_user"`, or only `"default"`), ask the user for their name and birth year before running commands.
+- [ ] **Initialize Profile:** Pass `-u <name> -b <YYYY>` to register and set the default profile.
 
 ### Budgeting Statement Ingestion:
 - [ ] **Dry Run:** Run `finance-bro budget import <file> --dry-run --json`.
 - [ ] **Scan Uncategorized:** Inspect `"uncategorized_merchants"` in the output.
-- [ ] **Map Rules:** Map unclassified merchants using `budget rules add --keyword <KW> --category <CAT>` or edit `budget-rules.json` (under `~/.finance-bro/` or `~/.finance-bro/users/<username>/`).
+- [ ] **Map Rules:** Map unclassified merchants using `budget rules add --keyword <KW> --category <CAT>` or edit `~/.finance-bro/users/<username>/budget-rules.json`.
 - [ ] **Commit Import:** Run `finance-bro budget import <file> --json` to persist data.
-- [ ] **Present Summary:** Show results with `budget summary --markdown --mermaid`.
+- [ ] **Present Summary:** Show results with `budget summary --markdown` and `budget summary --mermaid` (separate invocations).
 
 ### Holdings Rebalancing:
 - [ ] **Ingestion:** Successfully run `invest holdings` with the `--json` or `--markdown` flag.
 - [ ] **Scan:** Inspect the entire list of parsed positions for `is_unclassified` flags.
 - [ ] **Resolve:** Search the web or consult your internal knowledge base to classify unclassified tickers.
-- [ ] **Update:** Safely append mappings into `~/.finance-bro/investing.json` (or `~/.finance-bro/users/<username>/investing.json`) under `holdings_overrides`.
+- [ ] **Update:** Safely append mappings into `~/.finance-bro/users/<username>/investing.json` under `holdings_overrides`.
 - [ ] **Verify Loop:** Re-run the holdings analysis. Verify the classification is active and accurate.
 - [ ] **Analyze:** Extract actual allocations, match them against targets, and highlight variances.
 - [ ] **Trade Formulation:** Draft a precise rebalancing list of trades (with clear buy/sell dollar values).
@@ -452,7 +457,7 @@ finance-bro accounts summary --mermaid
 - [ ] **Profile Check:** Ensure active user profile and birth year are set in `profiles.json` (or via `finance-bro -u <name> -b <YYYY>`).
 - [ ] **Account Room Setup:** Track user accounts via `accounts tfsa`, `accounts rrsp`, and `accounts fhsa`.
 - [ ] **Get Recommendations:** Run `finance-bro accounts recommend [--home-goal] --markdown` with parameter inference.
-- [ ] **Dashboard Display:** Run `finance-bro accounts summary --markdown --mermaid` and render visual pie charts in ````mermaid```` code blocks.
+- [ ] **Dashboard Display:** Run `finance-bro accounts summary --markdown` and `finance-bro accounts summary --mermaid` (separate invocations) and render visual pie charts in ````mermaid```` code blocks.
 
 ### Context-Aware Growth Projections:
 - [ ] **Simulation:** Run `invest compound --use-portfolio --use-savings --rate <R> --years <Y>` to project personal growth.

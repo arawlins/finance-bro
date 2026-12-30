@@ -360,8 +360,8 @@ fn test_cli_accounts_recommend() {
     let priority_list1 = rec1["priority_list"].as_array().unwrap();
     assert_eq!(priority_list1.len(), 3);
     assert_eq!(priority_list1[0], "FHSA");
-    assert_eq!(priority_list1[1], "RRSP");
-    assert_eq!(priority_list1[2], "TFSA");
+    assert_eq!(priority_list1[1], "TFSA");
+    assert_eq!(priority_list1[2], "RRSP");
 
     // 2. Modest income Canadian no home goal
     let output2 = Command::new(get_bin_path())
@@ -385,7 +385,7 @@ fn test_cli_accounts_recommend() {
     assert_eq!(priority_list2[0], "TFSA");
     assert_eq!(priority_list2[1], "RRSP");
 
-    // 3. High income recommendation (prioritizes RRSP over TFSA)
+    // 3. High income recommendation (still prioritizes TFSA over RRSP)
     let output3 = Command::new(get_bin_path())
         .args(&[
             "accounts",
@@ -404,8 +404,8 @@ fn test_cli_accounts_recommend() {
     let rec3: serde_json::Value = serde_json::from_str(&stdout3).unwrap();
     assert_eq!(rec3["country"].as_str().unwrap(), "CA");
     let priority_list3 = rec3["priority_list"].as_array().unwrap();
-    assert_eq!(priority_list3[0], "RRSP");
-    assert_eq!(priority_list3[1], "TFSA");
+    assert_eq!(priority_list3[0], "TFSA");
+    assert_eq!(priority_list3[1], "RRSP");
 }
 
 #[test]
@@ -913,9 +913,9 @@ fn test_cli_accounts_tfsa_interactive() {
     assert!(stdout.contains("Enter your total TFSA contributions so far"));
     assert!(stdout.contains("Contributions saved"));
 
-    // Check calculations
-    assert!(stdout.contains("89000.00"));
-    assert!(stdout.contains("74000.00"));
+    // Check calculations (default birth year 2004 -> $33,500 TFSA room in 2026)
+    assert!(stdout.contains("33500.00"));
+    assert!(stdout.contains("18500.00"));
 
     // Verify accounts.json exists in user partition
     let accounts_json_path = test_dir.join("users").join("default").join("accounts.json");
@@ -937,10 +937,10 @@ fn test_cli_accounts_tfsa_interactive() {
     let stdout_json = String::from_utf8_lossy(&json_output.stdout);
     let parsed_json: serde_json::Value =
         serde_json::from_str(&stdout_json).expect("Failed to parse JSON stdout");
-    assert_eq!(parsed_json["birth_year"], 1995);
-    assert_eq!(parsed_json["total_room"], 89000.0);
+    assert_eq!(parsed_json["birth_year"], 2004);
+    assert_eq!(parsed_json["total_room"], 33500.0);
     assert_eq!(parsed_json["contributions_so_far"], 15000.0);
-    assert_eq!(parsed_json["remaining_room"], 74000.0);
+    assert_eq!(parsed_json["remaining_room"], 18500.0);
 
     // Now test --markdown flag
     let md_output = Command::new(get_bin_path())
@@ -952,10 +952,10 @@ fn test_cli_accounts_tfsa_interactive() {
     assert!(md_output.status.success());
     let stdout_md = String::from_utf8_lossy(&md_output.stdout);
     assert!(stdout_md.contains("# TFSA Contribution Room Summary"));
-    assert!(stdout_md.contains("Birth Year:** 1995"));
-    assert!(stdout_md.contains("Total TFSA Contribution Room:** $89000.00"));
+    assert!(stdout_md.contains("Birth Year:** 2004"));
+    assert!(stdout_md.contains("Total TFSA Contribution Room:** $33500.00"));
     assert!(stdout_md.contains("Total Contributed So Far:** $15000.00"));
-    assert!(stdout_md.contains("Remaining TFSA Contribution Room:** $74000.00"));
+    assert!(stdout_md.contains("Remaining TFSA Contribution Room:** $18500.00"));
 
     let _ = fs::remove_dir_all(test_dir);
 }

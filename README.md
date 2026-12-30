@@ -7,8 +7,8 @@
 ## 🚀 Key Features
 
 * **📊 Universal Semantic CSV Parser:** Dynamically reads brokerage positions CSV exports (**Questrade, Wealthsimple, TD, RBC, BMO**, etc.) by fuzzy-matching headers semantically. No hardcoded column indices required!
-* **🧠 3-Tier NLP Holdings Classifier:** Classifies stock/ETF symbols by checking common maps (Tier 1), applying case-insensitive NLP keywords on name descriptions (Tier 2), and checking user overrides (Tier 3).
-* **🔄 Multi-Currency Aggregator:** Automatically converts foreign USD assets to unified CAD values using standard real-world multipliers to draw accurate portfolio allocation summaries.
+* **🧠 3-Tier NLP Holdings Classifier:** Classifies stock/ETF symbols by checking user overrides (Tier 1), built-in symbol maps (Tier 2), and case-insensitive NLP keywords on name descriptions (Tier 3).
+* **🔄 Multi-Currency Aggregator:** Automatically converts foreign USD assets to unified CAD values using a configurable USD/CAD exchange rate (defaulting to `1.36`) to draw accurate portfolio allocation summaries.
 * **📈 Rich Mermaid.js Visualizations:** Emits standard Mermaid syntax for dynamic pie charts, line plots, and flowchart prioritization trees.
 * **👤 Multi-User Profiles & Data Partitioning:** Centralized profile registry (`~/.finance-bro/profiles.json`) tracking usernames and birth years, cleanly partitioning user data stores (`users/<username>/`) for multi-tenant analysis.
 * **🛡️ Self-Healing Storage:** Split databases (`budget.json`, `budget-rules.json`, `investing.json`, `accounts.json` in `~/.finance-bro/users/<username>/`) autonomously recover from syntax corruptions by creating a `.json.bak` backup and initializing clean database files without crashing.
@@ -88,11 +88,11 @@ The compiled binary will be located at `./target/release/finance-bro`.
 ## 📖 Command Reference
 
 ### 1. Budgeting Module (`budget`)
-Add incomes/expenses, import credit card and bank statements, filter transaction logs, and see category summary charts.
+Add incomes, expenses, or returns, import credit card and bank statements, filter transaction logs, and see category summary charts.
 
 ```bash
-# Add a transaction (Defaults to today's date automatically if --date is omitted)
-finance-bro budget add expense 12.50 --category "Food" --desc "Lunch at Subway"
+# Add a transaction (Defaults to today's date and 'bank' account if omitted)
+finance-bro budget add expense 12.50 --category "Dining" --desc "Lunch at Subway" --account credit-card
 finance-bro budget add income 2500.00 --category "Salary" --desc "Bi-weekly salary"
 
 # Preview statement extraction without saving (dry-run mode)
@@ -107,7 +107,7 @@ finance-bro budget rules add --keyword "SWEETGREEN" --category "Dining"
 finance-bro budget rules remove --keyword "SWEETGREEN"
 
 # List logs with search filters
-finance-bro budget list --type expense --category "Food" --limit 5
+finance-bro budget list --type expense --category "Dining" --account credit-card --limit 5
 
 # View aggregate summary tables
 finance-bro budget summary
@@ -117,7 +117,7 @@ finance-bro budget summary --mermaid
 ```
 
 ### 2. Investing & Holdings Module (`invest`)
-Simulate compounding interest, evaluate tax drags, and analyze your brokerage portfolios. Supports context-aware simulations that automatically draw from your imported portfolio holdings and budget savings surplus.
+Simulate compounding interest and analyze your brokerage portfolios. Supports context-aware simulations that automatically draw from your imported portfolio holdings and budget savings surplus.
 
 ```bash
 # Context-aware compound interest (pulls principal from imported holdings and monthly savings from budget)
@@ -145,7 +145,7 @@ finance-bro accounts recommend --home-goal --markdown
 
 # Calculate and manage your TFSA contribution room interactively or non-interactively
 finance-bro accounts tfsa
-finance-bro -b 1992 accounts tfsa --contributions 15000
+finance-bro -b 2004 accounts tfsa --contributions 15000
 finance-bro accounts tfsa --add 5000
 finance-bro accounts tfsa --withdraw 1000
 

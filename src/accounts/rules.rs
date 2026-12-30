@@ -74,51 +74,20 @@ impl TaxEngine for CanadianTaxEngine {
             };
         }
 
-        let is_high_income = profile.income >= 100_000.0;
-
         let (priority_list, rationale) = if profile.has_home_goal {
-            if is_high_income {
-                (
-                    vec!["FHSA".to_string(), "RRSP".to_string(), "TFSA".to_string()],
-                    format!(
-                        "Priority 1: **FHSA**. Since your income is ${:.0} (high bracket) and you have a home ownership goal, \
-                         the FHSA is the absolute best vehicle: it gives you an immediate tax deduction *and* tax-free withdrawal.\n\
-                         Priority 2: **RRSP**. Once your FHSA is maxed, utilize the RRSP to further lower your high tax bill.\n\
-                         Priority 3: **TFSA**. Use this to shelter any remaining investment capital from taxes.",
-                        profile.income
-                    )
-                )
-            } else {
-                (
-                    vec!["FHSA".to_string(), "TFSA".to_string(), "RRSP".to_string()],
-                    format!(
-                        "Priority 1: **FHSA**. Since you want to buy a home, the FHSA is the gold standard.\n\
-                         Priority 2: **TFSA**. Since your income is ${:.0} (under $100k), you receive lower tax benefits from RRSP deductions today. \
-                         Locking in tax-free growth in your TFSA is highly premium.\n\
-                         Priority 3: **RRSP**. Postpone or prioritize this last until your income pushes into higher tax brackets.",
-                        profile.income
-                    )
-                )
-            }
-        } else if is_high_income {
             (
-                vec!["RRSP".to_string(), "TFSA".to_string()],
-                format!(
-                    "Priority 1: **RRSP**. With an income of ${:.0}, your marginal tax rate is high. \
-                     Contributions to your RRSP will trigger a substantial tax refund today.\n\
-                     Priority 2: **TFSA**. Max this out to protect your secondary long-term wealth from capital gains taxes.",
-                    profile.income
-                )
+                vec!["FHSA".to_string(), "TFSA".to_string(), "RRSP".to_string()],
+                "Priority 1: **FHSA**. Since you want to buy a first home, the FHSA is the gold standard: it provides an immediate tax deduction *and* tax-free qualified withdrawals.\n\
+                 Priority 2: **TFSA**. Locking in tax-free growth and flexible tax-free withdrawals in your TFSA comes next.\n\
+                 Priority 3: **RRSP**. Utilize this for retirement savings once your FHSA and TFSA are maxed."
+                    .to_string(),
             )
         } else {
             (
                 vec!["TFSA".to_string(), "RRSP".to_string()],
-                format!(
-                    "Priority 1: **TFSA**. With a modest income of ${:.0}, tax deductions from an RRSP are less valuable today. \
-                     Maxing out your TFSA gives you total flexibility, tax-free growth, and tax-free withdrawals at any time.\n\
-                     Priority 2: **RRSP**. Postpone or utilize this secondary for retirement savings once your TFSA has been fully maxed.",
-                    profile.income
-                )
+                "Priority 1: **TFSA**. Maxing out your TFSA gives you total flexibility, tax-free growth, and tax-free withdrawals at any time.\n\
+                 Priority 2: **RRSP**. Utilize this for long-term retirement savings once your TFSA has been fully maxed."
+                    .to_string(),
             )
         };
 

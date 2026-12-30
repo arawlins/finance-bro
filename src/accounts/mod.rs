@@ -978,7 +978,7 @@ pub fn run_accounts_summary(
     let registry = crate::profile::load_registry();
     let active_user = registry.active_user.clone();
     let user_profile = registry.profiles.get(&active_user);
-    let birth_year = user_profile.map(|u| u.birth_year).unwrap_or(1995);
+    let birth_year = user_profile.map(|u| u.birth_year).unwrap_or(2004);
 
     let profile: AccountsProfile =
         crate::storage::load_or_init(ACCOUNTS_STORAGE_FILE, AccountsProfile::default);
@@ -1211,7 +1211,7 @@ mod tests {
     }
 
     #[test]
-    fn test_canadian_recommendation_high_income_home() {
+    fn test_canadian_recommendation_home_goal() {
         let engine = get_tax_engine("CA");
         let profile = AdvisorProfile {
             income: 120000.0,
@@ -1219,7 +1219,7 @@ mod tests {
             has_home_goal: true,
         };
         let rec = engine.recommend(&profile);
-        assert_eq!(rec.priority_list, vec!["FHSA", "RRSP", "TFSA"]);
+        assert_eq!(rec.priority_list, vec!["FHSA", "TFSA", "RRSP"]);
     }
 
     #[test]
