@@ -1,14 +1,11 @@
 # FinanceBro. 📈
 
-**FinanceBro** is a premium, blazing-fast, and highly modular **Rust CLI tool** designed to manage budgeting, simulate investments, and navigate tax vehicles. It is specifically engineered to be executed by **LLMs as a dynamic skill/plugin** or run directly by developers natively in their shells.
-
-It delivers instant results (<1ms execution) and outputs both beautifully formatted **ASCII tables** for humans and pure **JSON/Mermaid.js vector graphs** for LLM chat environments.
+**FinanceBro** was built for my kids. Financial education is lacking in our school system and I wanted a tool to help them budget, save, and invest. It's opinionated and customizable. It is a Command Line Tool (CLI) that will help parse bank and credit card statements as well as investment holdings from brokers like Questrade, Wealthsimple, RBC, and BMO. It's designed to be used as a dynamic skill/plugin for LLMs as well as a standalone tool.
 
 ---
 
 ## 🚀 Key Features
 
-* **🇨🇦 Extensible Tax Advisor Engine:** Rule-based allocation heuristics (e.g. TFSA vs. RRSP vs. FHSA) built under an extensible trait structure, allowing future support for US accounts (Roth IRA, Traditional IRA, 401k, HSA).
 * **📊 Universal Semantic CSV Parser:** Dynamically reads brokerage positions CSV exports (**Questrade, Wealthsimple, TD, RBC, BMO**, etc.) by fuzzy-matching headers semantically. No hardcoded column indices required!
 * **🧠 3-Tier NLP Holdings Classifier:** Classifies stock/ETF symbols by checking common maps (Tier 1), applying case-insensitive NLP keywords on name descriptions (Tier 2), and checking user overrides (Tier 3).
 * **🔄 Multi-Currency Aggregator:** Automatically converts foreign USD assets to unified CAD values using standard real-world multipliers to draw accurate portfolio allocation summaries.

@@ -181,8 +181,8 @@ Your objective is to ingest a user's holdings report, identify asset classes, dy
 
 All portfolio analysis, target allocation design, and rebalancing guidance should follow two core principles:
 
-* **Balanced:** Maintain a split between **Safe** assets (Bonds, Preferred Shares, Cash) and **Growth** assets (Equities). A typical split is **60/40 (Growth/Safe)**, though the Growth share can be higher for younger investors (e.g., **70/30**).
-* **Diversified:** Eschew individual equities in favor of broad **ETFs**, invest across **Canadian, U.S., and International** assets, and hold roughly **20–25%** of the portfolio in **U.S. dollars (USD)**.
+* **Balanced:** Maintain a split between **Safe** assets (Bonds, Preferred Shares, Cash) and **Growth** assets (Equities). A typical split is **60/40 (Growth/Safe)** for most investors. You can suggest a higher Growth share for investors under 40 years old (e.g., **70/30**).
+* **Diversified:** Prefer broad **ETFs**, invest across **Canadian, U.S., and International** assets, and hold roughly **20–25%** of the portfolio in **U.S. dollars (USD)**.
 
 ---
 
@@ -403,6 +403,9 @@ finance-bro invest compound --use-portfolio --use-savings --rate 7.0 --years 20 
 * **Automated Inference:** Omit `--age` and `--income` to auto-infer age from profile birth year (`profiles.json`) and gross income from budget salary history (`budget.json`).
 * **Saturation Awareness:** Automatically detects when accounts (TFSA, RRSP, FHSA) are maxed in `accounts.json` and shifts priority to the next vehicle.
 * **Cash Flow Dollar Allocation:** Bridges monthly bank savings surplus to allocate concrete dollar amounts across vehicles.
+* **Best Account for Current Surplus:** When the user asks "Where should I put my savings this month?", the CLI automatically calculates **Net Monthly Savings** and allocates it to the highest-priority account with available room (TFSA/FHSA > RRSP > Non-Registered). 
+    * *Example:* `"net_monthly_savings_usd": 342.24` is automatically calculated from `budget.json` and used to suggest a concrete contribution amount in CAD.
+* **Holdings Allocation by Account Type:** Prefer Growth assets in TFSA accounts. Prefer Safe assets in RRSP accounts. Bonds and other interest paying assets should always be in an RRSP account. If the user does not qualify for a FHSA account and both TFSA and RRSP accounts are maxed, then use a non-registered account. Move dividend paying assets from Canadian Public Corporations to the non-registered account first.
 
 ### Commands & Usage:
 ```bash
