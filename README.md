@@ -2,6 +2,10 @@
 
 **FinanceBro** was built for my kids. Financial education is lacking in our school system and I wanted a tool to help them budget, save, and invest. It's opinionated and customizable. It is a Command Line Tool (CLI) that will help parse bank and credit card statements as well as investment holdings from brokers like Questrade, Wealthsimple, RBC, and BMO. It's designed to be used as a dynamic skill/plugin for LLMs as well as a standalone tool.
 
+All data is stored locally, no data is sent to the cloud. 
+
+This app promotes a balanced and diversified portfolio, it's designed to keep your portfolio in check, not pick stocks for you.
+
 ---
 
 ## 🚀 Key Features
